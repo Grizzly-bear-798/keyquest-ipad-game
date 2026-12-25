@@ -142,9 +142,6 @@ $("startButton").addEventListener("click", () => state.running ? stopRun() : sta
 $("pauseButton").addEventListener("click", () => state.running ? stopRun() : state.paused ? resumeRun() : startRun());
 $("arena").addEventListener("click", () => $("app").focus());
 document.querySelectorAll(".mode-tab").forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
-function openInstall() { $("installModal").hidden = false; $("closeInstall").focus(); }
-function closeInstall() { $("installModal").hidden = true; $("installButton").focus(); }
-$("installButton").addEventListener("click", openInstall); $("installHint").addEventListener("click", openInstall); $("closeInstall").addEventListener("click", closeInstall); $("installModal").addEventListener("click", (event) => { if (event.target === $("installModal")) closeInstall(); });
 $("soundButton").addEventListener("click", () => { state.voice = !state.voice; $("soundIcon").textContent = state.voice ? "♫" : "×"; $("soundButton").setAttribute("aria-label", state.voice ? "关闭配音与音效" : "开启配音与音效"); if (state.voice && state.running) startMusic(); else stopMusic(); if (!state.voice && window.speechSynthesis) window.speechSynthesis.cancel(); announce(state.voice ? "配音与背景音乐已开启" : "声音已关闭", "var(--yellow)"); });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 setMode("rush");
