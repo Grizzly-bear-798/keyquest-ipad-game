@@ -18,6 +18,9 @@ const state = {
   dailySeed: new Date().toISOString().slice(0, 10)
 };
 let audioContext;
+let musicTimer = null;
+let musicStep = 0;
+let musicGain;
 
 function activePhrase() { return phrases[state.phraseIndex % phrases.length]; }
 function pad(value, length = 6) { return String(Math.max(0, Math.round(value))).padStart(length, "0"); }
@@ -37,6 +40,29 @@ function tone(freq, duration = .08, type = "square") {
   oscillator.type = type; oscillator.frequency.value = freq;
   gain.gain.setValueAtTime(.045, audioContext.currentTime); gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
   oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(); oscillator.stop(audioContext.currentTime + duration);
+}
+function startMusic() {
+  if (!state.voice || musicTimer) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  audioContext ||= new AudioContext();
+  if (audioContext.state === "suspended") audioContext.resume();
+  musicGain ||= audioContext.createGain();
+  musicGain.connect(audioContext.destination); musicGain.gain.setTargetAtTime(.018, audioContext.currentTime, .08);
+  const melody = [220, 277.18, 329.63, 415.3, 329.63, 277.18, 246.94, 329.63];
+  const bass = [110, 110, 123.47, 123.47, 98, 98, 123.47, 123.47];
+  const tick = () => {
+    const now = audioContext.currentTime; const index = musicStep % melody.length;
+    const lead = audioContext.createOscillator(); const leadGain = audioContext.createGain(); lead.type = "triangle"; lead.frequency.value = melody[index];
+    leadGain.gain.setValueAtTime(.001, now); leadGain.gain.linearRampToValueAtTime(.026, now + .025); leadGain.gain.exponentialRampToValueAtTime(.001, now + .28); lead.connect(leadGain); leadGain.connect(musicGain); lead.start(now); lead.stop(now + .3);
+    if (index % 2 === 0) { const low = audioContext.createOscillator(); const lowGain = audioContext.createGain(); low.type = "sine"; low.frequency.value = bass[index]; lowGain.gain.setValueAtTime(.001, now); lowGain.gain.linearRampToValueAtTime(.018, now + .02); lowGain.gain.exponentialRampToValueAtTime(.001, now + .42); low.connect(lowGain); lowGain.connect(musicGain); low.start(now); low.stop(now + .45); }
+    musicStep += 1;
+  };
+  tick(); musicTimer = setInterval(tick, 420);
+}
+function stopMusic() {
+  clearInterval(musicTimer); musicTimer = null;
+  if (musicGain && audioContext) musicGain.gain.setTargetAtTime(.001, audioContext.currentTime, .08);
 }
 function announce(message, toneColor = "") {
   $("gameMessage").textContent = message;
@@ -83,18 +109,18 @@ function startTimer() {
 }
 function startRun() {
   state.running = true; state.paused = false; state.startedAt = Date.now(); state.timeLeft = state.mode === "rush" ? 60 : 0; state.input = ""; state.score = 0; state.combo = 0; state.correct = 0; state.mistakes = 0; state.typedChars = 0; state.lives = 6;
-  $("startButtonText").textContent = "暂停巡航"; $("startButton").querySelector(".button-icon").textContent = "Ⅱ"; $("pauseButton").textContent = "Ⅱ"; $("pauseButton").setAttribute("aria-label", "暂停任务"); $("inputPrompt").textContent = "蓝牙键盘已接管输入 / ESC 暂停"; $("inputPrompt").classList.add("active"); announce("航线锁定，开始追击", "var(--white)"); renderAll(); speak(activePhrase().text); $("app").focus(); startTimer();
+  $("arena").classList.add("running"); $("startButtonText").textContent = "暂停巡航"; $("startButton").querySelector(".button-icon").textContent = "Ⅱ"; $("pauseButton").textContent = "Ⅱ"; $("pauseButton").setAttribute("aria-label", "暂停任务"); $("inputPrompt").textContent = "蓝牙键盘已接管输入 / ESC 暂停"; $("inputPrompt").classList.add("active"); announce("航线锁定，开始追击", "var(--white)"); renderAll(); speak(activePhrase().text); $("app").focus(); startMusic(); startTimer();
 }
 function stopRun() {
-  clearInterval(state.timerId); state.timerId = null; state.running = false; state.paused = true; $("startButtonText").textContent = "继续巡航"; $("startButton").querySelector(".button-icon").textContent = "▶"; $("pauseButton").textContent = "▶"; $("pauseButton").setAttribute("aria-label", "继续任务"); $("inputPrompt").textContent = "航线暂停 / 点击继续"; $("inputPrompt").classList.remove("active"); announce("引擎待机");
+  clearInterval(state.timerId); state.timerId = null; state.running = false; state.paused = true; $("arena").classList.remove("running"); stopMusic(); $("startButtonText").textContent = "继续巡航"; $("startButton").querySelector(".button-icon").textContent = "▶"; $("pauseButton").textContent = "▶"; $("pauseButton").setAttribute("aria-label", "继续任务"); $("inputPrompt").textContent = "航线暂停 / 点击继续"; $("inputPrompt").classList.remove("active"); announce("引擎待机");
 }
-function resumeRun() { state.running = true; state.paused = false; state.startedAt = Date.now(); $("startButtonText").textContent = "暂停巡航"; $("startButton").querySelector(".button-icon").textContent = "Ⅱ"; $("pauseButton").textContent = "Ⅱ"; $("pauseButton").setAttribute("aria-label", "暂停任务"); $("inputPrompt").textContent = "蓝牙键盘已接管输入 / ESC 暂停"; $("inputPrompt").classList.add("active"); announce("继续追击", "var(--white)"); startTimer(); $("app").focus(); }
+function resumeRun() { state.running = true; state.paused = false; state.startedAt = Date.now(); $("arena").classList.add("running"); $("startButtonText").textContent = "暂停巡航"; $("startButton").querySelector(".button-icon").textContent = "Ⅱ"; $("pauseButton").textContent = "Ⅱ"; $("pauseButton").setAttribute("aria-label", "暂停任务"); $("inputPrompt").textContent = "蓝牙键盘已接管输入 / ESC 暂停"; $("inputPrompt").classList.add("active"); announce("继续追击", "var(--white)"); startMusic(); startTimer(); $("app").focus(); }
 function finishRun() {
-  clearInterval(state.timerId); state.timerId = null; state.running = false; state.paused = false; state.best = Math.max(state.best, state.score); localStorage.setItem("keyquest-best", state.best);
+  clearInterval(state.timerId); state.timerId = null; state.running = false; state.paused = false; $("arena").classList.remove("running"); stopMusic(); state.best = Math.max(state.best, state.score); localStorage.setItem("keyquest-best", state.best);
   $("startButtonText").textContent = "再飞一圈"; $("startButton").querySelector(".button-icon").textContent = "↻"; $("pauseButton").textContent = "↻"; announce(`本次得分 ${pad(state.score)}，航线完成`, "var(--yellow)"); tone(220, .15); setTimeout(() => tone(440, .18), 90); renderAll();
 }
 function resetRun() {
-  clearInterval(state.timerId); state.timerId = null; state.running = false; state.paused = false; state.input = ""; state.score = 0; state.combo = 0; state.correct = 0; state.mistakes = 0; state.typedChars = 0; state.lives = 6; state.timeLeft = state.mode === "rush" ? 60 : 0;
+  clearInterval(state.timerId); state.timerId = null; state.running = false; state.paused = false; stopMusic(); $("arena").classList.remove("running"); state.input = ""; state.score = 0; state.combo = 0; state.correct = 0; state.mistakes = 0; state.typedChars = 0; state.lives = 6; state.timeLeft = state.mode === "rush" ? 60 : 0;
   $("startButtonText").textContent = "开始巡航"; $("startButton").querySelector(".button-icon").textContent = "▶"; $("pauseButton").textContent = "Ⅱ"; $("pauseButton").setAttribute("aria-label", "暂停任务"); $("inputPrompt").textContent = "点击场景后，使用蓝牙键盘输入字母"; $("inputPrompt").classList.remove("active"); announce(activePhrase().line); renderAll();
 }
 function completePhrase() {
@@ -119,6 +145,6 @@ document.querySelectorAll(".mode-tab").forEach((tab) => tab.addEventListener("cl
 function openInstall() { $("installModal").hidden = false; $("closeInstall").focus(); }
 function closeInstall() { $("installModal").hidden = true; $("installButton").focus(); }
 $("installButton").addEventListener("click", openInstall); $("installHint").addEventListener("click", openInstall); $("closeInstall").addEventListener("click", closeInstall); $("installModal").addEventListener("click", (event) => { if (event.target === $("installModal")) closeInstall(); });
-$("soundButton").addEventListener("click", () => { state.voice = !state.voice; $("soundIcon").textContent = state.voice ? "♫" : "×"; $("soundButton").setAttribute("aria-label", state.voice ? "关闭配音与音效" : "开启配音与音效"); if (!state.voice && window.speechSynthesis) window.speechSynthesis.cancel(); announce(state.voice ? "配音与音效已开启" : "配音与音效已关闭", "var(--yellow)"); });
+$("soundButton").addEventListener("click", () => { state.voice = !state.voice; $("soundIcon").textContent = state.voice ? "♫" : "×"; $("soundButton").setAttribute("aria-label", state.voice ? "关闭配音与音效" : "开启配音与音效"); if (state.voice && state.running) startMusic(); else stopMusic(); if (!state.voice && window.speechSynthesis) window.speechSynthesis.cancel(); announce(state.voice ? "配音与背景音乐已开启" : "声音已关闭", "var(--yellow)"); });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 setMode("rush");
