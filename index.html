@@ -1,87 +1,102 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#b8eef0" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="KEY//QUEST" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <title>KEY//QUEST - 字母巡航</title>
-    <link rel="stylesheet" href="styles.css?v=5" />
-  </head>
-  <body>
-    <main class="flight-game" id="app" tabindex="0">
-      <div class="scene" id="arena" aria-label="字母巡航游戏场景">
-        <div class="sky-noise" aria-hidden="true"></div>
-        <div class="cloud cloud-a" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="cloud cloud-b" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="cloud cloud-c" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="far-island island-a" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="far-island island-b" aria-hidden="true"><i></i><i></i></div>
-        <div class="horizon" aria-hidden="true"></div>
-        <div class="sea" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="sea-world" aria-hidden="true">
-          <div class="sea-reef reef-a"><i></i><i></i><i></i></div>
-          <div class="sea-reef reef-b"><i></i><i></i><i></i><i></i></div>
-          <div class="sea-ship ship-a"><i class="mast"></i><i class="sail"></i><i class="hull"></i></div>
-          <div class="sea-ship ship-b"><i class="mast"></i><i class="sail"></i><i class="hull"></i></div>
-          <div class="sea-lighthouse"><i class="tower"></i><i class="light"></i><i class="base"></i></div>
-          <div class="sea-buoy buoy-a"><i></i><b></b></div><div class="sea-buoy buoy-b"><i></i><b></b></div>
-          <div class="sea-float float-a"><i></i><i></i><i></i></div><div class="sea-float float-b"><i></i><i></i></div>
-          <div class="sea-foam foam-a"></div><div class="sea-foam foam-b"></div><div class="sea-foam foam-c"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#45b9ee">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="字母巡航">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <title>字母巡航 | KEY//QUEST</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="arena" tabindex="-1" data-phase="ready" aria-label="字母巡航">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="flight" role="img" aria-label="海岛上空的巡航机"></canvas>
+    <canvas id="effects" aria-hidden="true"></canvas>
+    <div id="targets" aria-label="字母目标">
+      <div class="enemy"><span></span></div>
+      <div class="enemy"><span></span></div>
+      <div class="enemy"><span></span></div>
+    </div>
+    <header class="hud">
+      <div class="hud-left">
+        <div class="plate route">
+          <i class="emblem" aria-hidden="true"></i>
+          <div><small>LEVEL <b id="stageNumber">01</b></small><h1>字母巡航</h1></div>
         </div>
-        <div class="flight-streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="letter-stream" id="letterStream" aria-label="字母目标"></div>
-        <div class="sprite-wrap" aria-label="像素巡航机" role="img">
-          <div class="aircraft">
-            <div class="plane-wing wing-left"></div><div class="plane-wing wing-right"></div>
-            <div class="plane-tail"></div><div class="plane-body"></div><div class="plane-cockpit"></div>
-            <div class="plane-engine engine-left"></div><div class="plane-engine engine-right"></div>
-            <div class="engine-glow"></div>
-          </div>
-          <div class="plane-shadow"></div>
-        </div>
-
-        <header class="hud top-hud">
-          <div class="hud-cluster left-cluster">
-            <div class="hud-card level-card"><span>LEVEL <b id="stageNumber">01</b></span><strong id="missionTitle">字母巡航</strong></div>
-            <div class="hud-card score-card"><span>SCORE</span><strong id="score">000000</strong></div>
-          </div>
-          <div class="mission-clock hud-card"><span id="runLabel">MISSION TIME</span><div><strong id="timer">01:00</strong><i class="timer-gauge"><b id="timerBar"></b></i></div></div>
-          <div class="hud-cluster right-cluster">
-            <div class="life-card hud-card"><div class="hearts" id="hearts" aria-label="生命值">♥♥♥♥♥♥</div><span id="lifeLabel">6 / 6</span></div>
-            <div class="fire-card hud-card"><span>连击</span><div class="fire-meter"><i id="streakFill"></i></div><b id="combo">x00</b></div>
-            <button class="hud-icon" id="soundButton" type="button" title="切换配音与音效" aria-label="切换配音与音效"><span id="soundIcon">♫</span></button>
-            <button class="hud-icon" id="pauseButton" type="button" title="暂停任务" aria-label="暂停任务">Ⅱ</button>
-          </div>
-        </header>
-
-        <nav class="mode-switcher" role="tablist" aria-label="游戏模式">
-          <button class="mode-tab active" type="button" data-mode="rush" role="tab" aria-selected="true">60 秒冲刺</button>
-          <button class="mode-tab" type="button" data-mode="endless" role="tab" aria-selected="false">无尽巡航</button>
-          <button class="mode-tab" type="button" data-mode="daily" role="tab" aria-selected="false">今日航线</button>
-        </nav>
-
-        <div class="target-copy" id="targetLine" aria-live="polite"></div>
-        <div class="game-message" id="gameMessage">准备接近目标</div>
-        <div class="input-prompt" id="inputPrompt">点击场景后，使用蓝牙键盘输入字母</div>
-
-        <div class="hud bottom-left-hud">
-          <div class="micro-stat"><strong id="comboReadout">x00</strong><span>COMBO</span></div>
-          <div class="micro-stat"><strong id="accuracy">100%</strong><span>ACCURACY</span></div>
-          <div class="micro-stat"><strong id="wpm">000</strong><span>WPM</span></div>
-        </div>
-        <div class="hud bottom-center-hud">
-          <button class="launch-button" id="startButton" type="button"><span class="button-icon" aria-hidden="true">▶</span><span id="startButtonText">开始巡航</span></button>
-          <div class="progress-line"><i id="progressFill"></i><span id="progressText">输入敌机头顶的字母锁定目标</span></div>
-        </div>
-        <div class="hud bottom-right-hud"><span class="version">KEY//QUEST / AIR ROUTE 01</span></div>
+        <div class="plate points"><small>SCORE</small><strong id="score">000000</strong></div>
       </div>
-    </main>
-
-    <script src="app.js?v=5"></script>
-  </body>
+      <div class="plate timer-unit">
+        <div class="timer-text"><i data-icon="Timer"></i><strong id="timer">01:00</strong></div>
+        <div class="gauge"><i id="timerBar"></i></div>
+        <span id="counter" hidden></span>
+      </div>
+      <div class="hud-right">
+        <div class="plate health" id="hearts" role="img"></div>
+        <button class="plate square" id="soundButton" title="声音设置" aria-label="声音设置" aria-haspopup="dialog"><i data-icon="Volume2"></i></button>
+        <button class="plate square" id="pauseButton" title="飞行设置" aria-label="飞行设置" aria-haspopup="dialog"><i data-icon="Settings"></i></button>
+      </div>
+    </header>
+    <div id="feedback" role="status"></div>
+    <div id="power" hidden><i data-icon="Zap"></i><b>双倍火力</b><span></span></div>
+    <div class="plate stats">
+      <div><strong id="combo">0</strong><small>COMBO</small></div>
+      <div><strong id="accuracy">100%</strong><small>准确率</small></div>
+      <div><strong id="wpm">0</strong><small>WPM</small></div>
+    </div>
+    <div class="launch" id="launch">
+      <button id="startButton" class="primary"><i data-icon="Play"></i>开始巡航</button>
+      <div id="modes" role="group" aria-label="游戏模式" class="segmented">
+        <button data-mode="rush" aria-pressed="true">60 秒冲刺</button>
+        <button data-mode="endless" aria-pressed="false">无尽巡航</button>
+        <button data-mode="daily" aria-pressed="false">今日航线</button>
+      </div>
+    </div>
+    <div class="record" id="record"><i data-icon="Trophy"></i><div><small>个人最佳</small><strong id="bestScore">000000</strong></div></div>
+    <div class="in-flight" id="runLabel" hidden></div>
+    <div class="sr-only" aria-live="polite" id="targetLine"></div>
+  </main>
+  <dialog id="options" aria-labelledby="optionsTitle">
+    <div class="dialog-head">
+      <h2 id="optionsTitle">飞行设置</h2>
+      <button class="close" title="关闭" aria-label="关闭" id="closeDialog"><i data-icon="X"></i></button>
+    </div>
+    <section id="difficulty">
+      <h3>练习内容</h3>
+      <div class="segmented" role="group" aria-label="练习内容">
+        <button data-drill="mixed">由易到难</button>
+        <button data-drill="keys">单字母</button>
+        <button data-drill="words">单词</button>
+      </div>
+    </section>
+    <section id="mixer">
+      <div class="switch-row"><h3>游戏声音</h3>
+        <button id="soundSwitch" role="switch" aria-checked="true" aria-label="游戏声音"><i></i></button>
+      </div>
+      <label><i data-icon="Music2"></i>音乐<input type="range" id="music" max="100" min="0" step="5"><output for="music"></output></label>
+      <label><i data-icon="AudioLines"></i>音效<input type="range" id="sfx" max="100" min="0" step="5"><output for="sfx"></output></label>
+      <label><i data-icon="Mic"></i>配音<input type="range" id="voice" max="100" min="0" step="5"><output for="voice"></output></label>
+    </section>
+    <section id="summary" hidden>
+      <div class="result">
+        <i data-icon="Trophy"></i>
+        <strong id="resultScore"></strong>
+        <span id="personalBest"></span>
+      </div>
+      <dl id="resultStats"></dl>
+    </section>
+    <div class="dialog-actions">
+      <button id="backButton" class="secondary"><i data-icon="House"></i>返航</button>
+      <button id="resumeButton" class="primary"></button>
+    </div>
+  </dialog>
+  <noscript>请在 Safari 中开启 JavaScript。</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
 </html>

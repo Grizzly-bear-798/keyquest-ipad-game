@@ -1,15 +1,32 @@
-const CACHE = "keyquest-v5";
-const ASSETS = ["./", "./index.html", "./styles.css?v=5", "./app.js?v=5", "./manifest.webmanifest", "./icon.svg"];
-self.addEventListener("install", (event) => { event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener("activate", (event) => { event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => /^keyquest-v[1-4]$/.test(key)).map((key) => caches.delete(key))))); event.waitUntil(self.clients.claim()); });
-self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || !url.href.startsWith(self.registration.scope)) return;
-  event.respondWith(caches.open(CACHE).then(async cache => {
-    if (event.request.mode === "navigate") {
-      try { return await fetch(event.request); }
-      catch { return cache.match("./index.html"); }
-    }
-    return await cache.match(event.request) || fetch(event.request);
-  }));
+const CACHE='keyquest-flight-__RELEASE__';
+const assets=/*PRECACHE*/[];
+const root=self.registration.scope;
+
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await cache.addAll(assets.map(name=>new Request(new URL(name,root),{cache:'reload'})));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key!==CACHE&&(/^keyquest-v[1-5]$/.test(key)||key.startsWith('keyquest-flight-'))).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET'||!request.url.startsWith(root))return;
+  const path=request.url.slice(root.length).split('?')[0];
+  const file=path===''?'index.html':path;
+  if(!assets.includes(file))return;
+  event.respondWith((async()=>{
+    const store=await caches.open(CACHE);
+    const cached=await store.match(new URL(file,root).href);
+    return cached||fetch(request);
+  })());
 });
