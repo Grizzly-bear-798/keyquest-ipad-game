@@ -2,6 +2,8 @@
 
 KEY//QUEST 是一个适合 iPad 横屏使用的像素风飞行打字游戏。它使用原生 HTML、CSS 和 JavaScript，不需要构建步骤，支持蓝牙键盘输入、配音与音效、离线缓存、60 秒冲刺、无尽巡航和今日航线。
 
+在线版本已经发布到 [GitHub Pages](https://grizzly-bear-798.github.io/keyquest-ipad-game/)。
+
 ## 本地运行
 
 在项目目录执行：
