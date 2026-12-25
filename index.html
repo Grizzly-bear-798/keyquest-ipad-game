@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#b8eef0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KEY//QUEST" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <title>KEY//QUEST - 字母巡航</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="flight-game" id="app" tabindex="0">
+      <div class="scene" id="arena" aria-label="字母巡航游戏场景">
+        <div class="sky-noise" aria-hidden="true"></div>
+        <div class="cloud cloud-a" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="cloud cloud-b" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="cloud cloud-c" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="far-island island-a" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="far-island island-b" aria-hidden="true"><i></i><i></i></div>
+        <div class="horizon" aria-hidden="true"></div>
+        <div class="sea" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="letter-stream" id="letterStream" aria-label="字母目标"></div>
+        <div class="sprite-wrap" aria-label="像素巡航机" role="img">
+          <div class="aircraft">
+            <div class="plane-wing wing-left"></div><div class="plane-wing wing-right"></div>
+            <div class="plane-tail"></div><div class="plane-body"></div><div class="plane-cockpit"></div>
+            <div class="plane-engine engine-left"></div><div class="plane-engine engine-right"></div>
+            <div class="engine-glow"></div>
+          </div>
+          <div class="plane-shadow"></div>
+        </div>
+
+        <header class="hud top-hud">
+          <div class="hud-cluster left-cluster">
+            <div class="hud-card level-card"><span>LEVEL <b id="stageNumber">01</b></span><strong id="missionTitle">字母巡航</strong></div>
+            <div class="hud-card score-card"><span>SCORE</span><strong id="score">000000</strong></div>
+          </div>
+          <div class="mission-clock hud-card"><span id="runLabel">MISSION TIME</span><div><strong id="timer">01:00</strong><i class="timer-gauge"><b id="timerBar"></b></i></div></div>
+          <div class="hud-cluster right-cluster">
+            <div class="life-card hud-card"><div class="hearts" id="hearts" aria-label="生命值">♥♥♥♥♥♥</div><span id="lifeLabel">6 / 6</span></div>
+            <div class="fire-card hud-card"><span>连击</span><div class="fire-meter"><i id="streakFill"></i></div><b id="combo">x00</b></div>
+            <button class="hud-icon" id="installButton" type="button" title="安装到 iPad" aria-label="安装到 iPad">⇧</button>
+            <button class="hud-icon" id="soundButton" type="button" title="切换配音与音效" aria-label="切换配音与音效"><span id="soundIcon">♫</span></button>
+            <button class="hud-icon" id="pauseButton" type="button" title="暂停任务" aria-label="暂停任务">Ⅱ</button>
+          </div>
+        </header>
+
+        <nav class="mode-switcher" role="tablist" aria-label="游戏模式">
+          <button class="mode-tab active" type="button" data-mode="rush" role="tab" aria-selected="true">60 秒冲刺</button>
+          <button class="mode-tab" type="button" data-mode="endless" role="tab" aria-selected="false">无尽巡航</button>
+          <button class="mode-tab" type="button" data-mode="daily" role="tab" aria-selected="false">今日航线</button>
+        </nav>
+
+        <div class="target-copy" id="targetLine" aria-live="polite"></div>
+        <div class="game-message" id="gameMessage">准备接近目标</div>
+        <div class="input-prompt" id="inputPrompt">点击场景后，使用蓝牙键盘输入字母</div>
+
+        <div class="hud bottom-left-hud">
+          <div class="micro-stat"><strong id="comboReadout">x00</strong><span>COMBO</span></div>
+          <div class="micro-stat"><strong id="accuracy">100%</strong><span>ACCURACY</span></div>
+          <div class="micro-stat"><strong id="wpm">000</strong><span>WPM</span></div>
+        </div>
+        <div class="hud bottom-center-hud">
+          <button class="launch-button" id="startButton" type="button"><span class="button-icon" aria-hidden="true">▶</span><span id="startButtonText">开始巡航</span></button>
+          <div class="progress-line"><i id="progressFill"></i><span id="progressText">输入敌机头顶的字母锁定目标</span></div>
+        </div>
+        <div class="hud bottom-right-hud"><span class="version">KEY//QUEST / AIR ROUTE 01</span><button class="help-button" id="installHint" type="button">如何装到 iPad</button></div>
+      </div>
+    </main>
+
+    <div class="modal-backdrop" id="installModal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+        <button class="close-button" id="closeInstall" type="button" aria-label="关闭">×</button>
+        <div class="modal-kicker">SETUP GUIDE / IPAD</div>
+        <h2 id="installTitle">把 KEY//QUEST 装进主屏幕</h2>
+        <p class="modal-lead">第一次用 Safari 打开本页后，按下面步骤安装。安装完成后可离线启动，蓝牙键盘会直接接管输入。</p>
+        <ol class="install-steps">
+          <li><span>01</span><div><strong>用 Safari 打开游戏网址</strong><small>请使用 Safari，不要使用微信内置浏览器。</small></div></li>
+          <li><span>02</span><div><strong>点工具栏里的分享按钮</strong><small>在 Safari 顶部或底部找到方框向上箭头图标。</small></div></li>
+          <li><span>03</span><div><strong>选择“添加到主屏幕”</strong><small>确认名称后点“添加”，桌面会出现 KEY//QUEST 图标。</small></div></li>
+          <li><span>04</span><div><strong>连接蓝牙键盘再开始</strong><small>设置 → 蓝牙 → 选择键盘。回到游戏后点击场景即可输入。</small></div></li>
+        </ol>
+        <div class="install-note"><span aria-hidden="true">●</span><span>提示：游戏会自动缓存到本机，之后没有网络也能继续玩。</span></div>
+      </section>
+    </div>
+    <script src="app.js?v=3"></script>
+  </body>
+</html>
